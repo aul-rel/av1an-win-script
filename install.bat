@@ -27,7 +27,7 @@ for %%d in (
     ".\dependencies\av1an"
     ".\dependencies\bat"
     ".\dependencies\vapoursynth64"
-    ".\dependencies\ffmpeg-7.1.1"
+    ".\dependencies\ffmpeg-9.1"
     ".\dependencies\ffmpeg-latest"
     ".\dependencies\mkvtoolnix"
     ".\dependencies\svt-av1"
@@ -49,7 +49,7 @@ for %%d in (
 ) do if not exist "%%~d" mkdir "%%~d"
 
 :: Download portable Wget
-curl -O -C - --progress-bar https://web.archive.org/web/20230511215002/https://eternallybored.org/misc/wget/1.21.4/64/wget.exe
+curl -O -C - --progress-bar https://eternallybored.org/misc/wget/1.25.0/64/wget.exe
 
 :: Download portable 7zip
 %Download-->% https://www.7-zip.org/a/7zr.exe
@@ -63,23 +63,23 @@ cd ..\
 cd .\bat
 
 :: Download bat
-%Download-->% https://github.com/sharkdp/bat/releases/download/v0.25.0/bat-v0.25.0-x86_64-pc-windows-msvc.zip -O bat.zip
+%Download-->% https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-pc-windows-msvc.zip -O bat.zip
 %Tar-->% -xf .\bat.zip --strip-components 1 > nul
 del .\bat.zip
 
 cd ..\
-cd .\ffmpeg-7.1.1
+cd .\ffmpeg-9.1
 
-:: Download ffmpeg with shared libraries ~7.1.1
-%Download-->% https://github.com/GyanD/codexffmpeg/releases/download/7.1.1/ffmpeg-7.1.1-full_build-shared.7z -O ffmpeg-release-full-shared.7z
-%Extract-->% .\ffmpeg-release-full-shared.7z ffmpeg-7.1.1-full_build-shared\bin > nul
+:: Download ffmpeg with shared libraries ~9.1
+%Download-->% https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build-shared.7z -O ffmpeg-release-full-shared.7z
+%Extract-->% .\ffmpeg-release-full-shared.7z ffmpeg-9.1-full_build-shared\bin > nul
 
 :: Move contents of bin
-for /R "ffmpeg-7.1.1-full_build-shared\bin" %%f in (*) do (
+for /R "ffmpeg-9.1-full_build-shared\bin" %%f in (*) do (
     move "%%f" "." > nul
 )
 
-rmdir /s /q .\ffmpeg-7.1.1-full_build-shared
+rmdir /s /q .\ffmpeg-9.1-full_build-shared
 
 cd ..\
 cd .\ffmpeg-latest
@@ -101,7 +101,7 @@ for /d /r %%i in (*) do (
 cd ..\
 
 :: Download portable mkvtoolnix ~95.0
-%Download-->% https://mkvtoolnix.download/windows/releases/95.0/mkvtoolnix-64-bit-95.0.7z -O mkvtoolnix.7z
+%Download-->% https://mkvtoolnix.download/windows/releases/104.0/mkvtoolnix-64-bit-104.0.7z -O mkvtoolnix.7z
 %Extract-->% .\mkvtoolnix.7z > nul
 del .\mkvtoolnix.7z
 
@@ -134,8 +134,8 @@ cd ..\
 cd .\x265
 
 :: Download x265 encoder
-%Download-->% https://github.com/jpsdr/x265/releases/download/4.1.0.136/x265_r4_1_0_136.7z
-%Extract-->% .\x265_r4_1_0_136.7z > nul
+%Download-->% https://github.com/jpsdr/x265/releases/download/4.3.0.139/x265_r4_3_0_139.7z
+%Extract-->% .\x265_r4_3_0_139.7z > nul
 MOVE /y .\Winthread\Multilib\Release\x265_x64.exe x265.exe > nul
 rmdir /s /q .\winthread
 rmdir /s /q .\llvm
@@ -165,10 +165,10 @@ cd .\vapoursynth64
 %Tar-->% -xf .\python-3.13.7-embed-amd64.zip
 del .\python-3.13.7-embed-amd64.zip
 
-:: Download VapourSynth64 Portable ~R72
-%Download-->% https://github.com/vapoursynth/vapoursynth/releases/download/R72/VapourSynth64-Portable-R72.zip
-%Tar-->% -xf .\VapourSynth64-Portable-R72.zip > nul
-del .\VapourSynth64-Portable-R72.zip
+:: Download VapourSynth64 Portable ~R82
+%Download-->% https://github.com/vapoursynth/vapoursynth/releases/download/R82/VapourSynth64-Portable-R82.zip
+%Tar-->% -xf .\VapourSynth64-Portable-R82.zip > nul
+del .\VapourSynth64-Portable-R82.zip
 
 :: install pip
 echo import site >> python313._pth
@@ -176,11 +176,18 @@ echo import site >> python313._pth
 .\python.exe get-pip.py --no-warn-script-location > nul
 
 :: install VapourSynth64 wheel
-.\Scripts\pip.exe install .\wheel\vapoursynth-72-cp312-abi3-win_amd64.whl --no-warn-script-location  > nul
+.\Scripts\pip.exe install .\wheel\vapoursynth-82-cp312-abi3-win_amd64.whl --no-warn-script-location  > nul
+
+:: install VSRepo
+.\python.exe -m pip install vsrepo --no-warn-script-location   > nul
+.\python.exe -m pip install pip-system-certs --no-warn-script-location  > nul
+
+:: configure VapourSynth
+.\Scripts\vapoursynth.exe config   > nul
 
 :: Download plugins
-.\python.exe .\vsrepo.py update -p  > nul
-.\python.exe .\vsrepo.py install lsmas ffms2 bestsource vszip julek -p
+.\Scripts\vsrepo.exe update  > nul
+.\Scripts\vsrepo.exe install lsmas ffms2 bestsource vszip julek  > nul
 
 cd ..\
 cd .\svt-av1
